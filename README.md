@@ -1,50 +1,39 @@
-# Deploying Software with Azure VM Extensions
+# Deploying the Azure Network Watcher Agent with a VM Extension
 
-This project demonstrates configuring and deploying software extensions to an Azure Windows Server VM post-provisioning. Specifically, it covers deploying the **Azure Network Watcher Agent** extension and verifying its background service inside the guest OS.
+## Objective
 
----
+Deploy the Network Watcher Agent extension to a Windows virtual machine from the Azure Portal and verify the agent service inside the guest operating system.
 
-## Lab Environment Details
-* **Virtual Machine:** VM1 (Windows Server 2019 Datacenter)
-* **Resource Group:** lab-336-2297488-2447a85f
-* **Location:** East US
-* **Public IP:** 40.114.73.10
-* **Virtual Network / Subnet:** `vnet-eastus-1` / `snet-eastus-1` (172.16.0.0/24)
-* **Extension Installed:** `AzureNetworkWatcherExtension` (`Microsoft.Azure.NetworkWatcher.NetworkWatcherAgentWindows`)
+## Resources Created
 
----
+- Virtual machine `VM1`, Windows Server 2019 Datacenter, in East US
+- Public IP address `VM1-ip` and network security group `VM1-nsg` with RDP allowed on TCP port 3389
+- Virtual network `vnet-eastus-1` with subnet `snet-eastus-1` (`172.16.0.0/24`)
+- Network interface `vm1590` and 127 GB Standard SSD OS disk
+- VM extension `AzureNetworkWatcherExtension`
 
-## 1. Verified Resource Group Components
-The core infrastructure provisioned in the resource group:
-* **VM1:** Virtual machine hosting the workload
-* **VM1-ip:** Static Regional Standard Public IP
-* **VM1-nsg:** Network Security Group with RDP (TCP 3389) inbound allowed
-* **vnet-eastus-1:** Virtual network hosting the VM subnet
-* **vm1590:** Network interface associated with VM1
-* **VM1_OsDisk:** 127 GB Standard SSD OS disk
+## Implementation
 
-![Resource Group Resources](resources.png)
+### 1. Review the deployed resources
 
----
+Reviewed the resource group to confirm `VM1`, its public IP address, network security group, network interface, OS disk, and virtual network were provisioned in East US.
 
-## 2. Deploying the VM Extension
-1. Navigated to **VM1** in the Azure Portal.
-2. Under **Settings**, opened **Extensions + applications**.
-3. Added the **Network Watcher Agent for Windows** (`AzureNetworkWatcherExtension`).
-4. Monitored installation until the extension status showed **Provisioning succeeded**.
+![Resource group resources](images/01-resource-group-resources.png)
 
-![VM Extensions in Azure Portal](extension.png)
+### 2. Deploy the VM extension
 
----
+Opened Extensions and applications for `VM1`, added the Network Watcher Agent for Windows, and confirmed the extension reached Provisioning succeeded.
 
-## 3. In-Guest Verification via RDP
-1. Connected to `VM1` via Remote Desktop using `adminuser@40.114.73.10:3389`.
-2. Opened Windows **Services** (`services.msc`).
-3. Confirmed that the **Azure Network Watcher Agent** service was present, configured for **Automatic** startup, and in a **Running** state.
+![Network Watcher extension](images/02-network-watcher-extension.png)
 
-![Azure Network Watcher Agent Windows Service](verify-extension.png)
+## Validation
 
----
+Connected to `VM1` over Remote Desktop and opened Windows Services. The Azure Network Watcher Agent service was present with Automatic startup type and Running status.
 
-## 4. Deployment Artifacts
-* The complete ARM deployment template capturing the VM, networking stack, and VM extension is stored in `template_3.json`.
+![Verify extension service](images/03-verify-extension-service.png)
+
+## Key Learnings
+
+- Deploying software to virtual machines with VM extensions
+- Network Watcher Agent installation for network diagnostics
+- Verifying extension services inside the guest operating system
